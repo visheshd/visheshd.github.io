@@ -1,0 +1,14 @@
+/* Schibsted Grotesk, served from this site's own origin. The approved page loaded it
+   from fonts.googleapis.com; the family name is declared here under its real name so
+   the :root block in page.css stays byte for byte what the design was approved with.
+   fonts/schibsted-grotesk-latin.woff2 is Google Fonts' latin subset of the variable
+   face (v7), subset again to printable ASCII plus the typographic marks the page and
+   the kit's chrome use, with the 400-700 weight axis kept. See
+   docs/features/vspace-page/implementation.md for the command that produced it. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/schibsted-grotesk-latin.woff2") format("woff2");
+}

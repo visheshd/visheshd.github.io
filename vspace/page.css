@@ -1,0 +1,177 @@
+/* The page's own CSS, carried from the approved source page
+   (data/vspace-page-d3/build/full/index.html, the two <style> blocks in its head).
+   It is a plain file next to the kit in public/ for two reasons: the kit is loaded
+   as plain files too (the skill's route for an existing stack), and the :root block
+   below has to stay byte for byte what the design was approved with. Load it last,
+   after assets/system.css and the rest of the kit.
+
+   Four things differ from the source, and only these four. Each is marked `PORT:`
+   where it appears, and each exists because of how Next renders the page or what else
+   Next loads alongside it, not because of a design change:
+     - `.hero__media > picture > img` added beside `.hero__media > img`
+     - `#help .help__photo > picture` given the box the <img> used to hold
+     - `#__next { display: contents }`
+     - the block below, which gives the page back its own link and selection styling
+   The first two follow from serving the photographs as <picture> (WebP with a JPEG
+   fallback); the third from Next's mandatory wrapper element; the fourth from
+   src/styles/globals.css, which _app imports for every page in the app. */
+
+/* PORT: globals.css reaches this page too, and two of its rules outrank the kit here.
+   Both only show once the reader touches something, which is why no resting screenshot
+   ever caught them:
+
+     a:hover { color: #0a1f4a; text-decoration: underline }   (0,1,1)
+     ::selection { color: #fff }
+
+   `a:hover` beats `.btn--primary` (0,1,0), so every booking button -- the one action
+   this page sells -- went navy on teal and underlined: 2.48 contrast where the approved
+   page has 6.47. The kit's model is `a { color: inherit; text-decoration: none }` with
+   the colour set per link class, and hover expressed as a background shift or the nav's
+   underline sweep, never as a change of text colour or decoration. So the rules below
+   restate the kit's own resting declarations at a specificity globals.css cannot
+   outrank. They add no styling; they return what globals.css took.
+
+   Keep the selectors narrow and keep them matching the kit. A blanket
+   `a:hover { color: inherit }` would be wrong: at (0,1,1) it also outranks
+   `.btn--primary { color: var(--action-ink) }`, and the button text would inherit the
+   section's colour instead of staying white. `::selection`, on the other hand, wants
+   exactly `inherit`: the kit declares only its background and lets selected text keep
+   the colour it already has, so selection is dark on the page and white inside a
+   booking button. A fixed colour there gets the buttons wrong.
+
+   scripts/check-interactive-states.mjs is the check that holds this: every <a> and
+   <button> on both pages forced through :hover, :focus-visible and :active and compared
+   declaration by declaration. Run it after touching this file or globals.css:
+     pnpm build && node scripts/check-interactive-states.mjs <approved-build> 390 844 */
+a:hover { text-decoration: none; text-underline-offset: initial; }
+a.nav__link:hover { color: var(--ink); }
+a.btn--primary:hover { color: var(--action-ink); }
+a.nav__logo:hover, a.skip-link:hover { color: inherit; }
+::selection { color: inherit; }
+
+/* PORT: the Pages Router wraps every page in <div id="__next">, and it cannot be
+   turned off. Taking its box away makes it transparent to layout and to the design
+   kit's structural checks alike, so the page's children sit directly in the body's
+   flow exactly as they do on the approved page. Verified: the h1 box, every section
+   box and the document height are unchanged by this rule. */
+#__next { display: contents; }
+
+:root {
+  --p-bg: #c3d7e5; --p-surface: #d0e0eb; --p-ink: #141414; --p-muted: #4a5068;
+  --p-accent: #0f5257; --p-accent-ink: #ffffff; --p-action: #0f5257; --p-action-ink: #ffffff;
+  --p-inv-bg: #141414; --p-inv-surface: #1e1f20; --p-inv-ink: #c3d7e5; --p-inv-muted: #808b94;
+  --p-inv-accent: #c3d7e5; --p-inv-accent-ink: #141414; --p-inv-action: #c3d7e5; --p-inv-action-ink: #141414;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.042em;
+  --ly-scale: 0.98;
+}
+
+  /* the hero's picture: the dealt 628 x 716 column, holding a portrait of the owner. The crop the frame
+     takes is spent evenly above his head and below his hands, so neither is ever reached (the picture is
+     cut to 0.783 and the frame runs 0.72 to 0.93 across the widths) */
+  /* PORT: `, .hero__media > picture > img` added to the source's selector; the <img> is
+     now inside a <picture>, so the direct-child selector no longer reaches it. */
+  .hero__media > img, .hero__media > picture > img { object-position: 50% 52%; }
+  /* a tablet held upright lays the dealt column out wide (1.06 at 820, 1.27 at 768) and a standing
+     portrait cannot survive that frame: the column keeps its height and takes the width the picture needs */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hero__media { width: 68%; margin-inline: auto; }
+  }
+  /* the line under the hero's button: what the first call is, in the small voice of the kicker */
+  .hero__note { font-size: var(--t-small); color: var(--muted); }
+  .hero__text > .hero__note { margin-top: var(--s-4); }
+  /* the three fees under the statement: three columns of type, no card, no tile */
+  .fees { margin: 0; }
+  .fees dt { font-family: var(--font-display); font-size: var(--t-lead); line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
+  .fees dd { margin: var(--s-2) 0 0; color: var(--ink); }
+  .fees dd b { font-weight: 500; color: var(--ink); }
+  /* the record: the statement holds the top of its screen, the figures and the two people dock at its foot */
+  #work > .wrap { display: flex; flex-direction: column; height: 100%; }
+  /* the statement runs the whole wrap: 43 approved words set to four lines, not five, so its last line
+     and the next section's heading never share a screen (SR-5, one-heading) */
+  #work .mo-wh__text { max-width: none; }
+  #work .work__foot { margin-top: auto; display: grid; gap: var(--s-6); }
+  #work .facts { font-family: var(--font-display); font-size: var(--t-lead); letter-spacing: -0.01em; color: var(--ink); margin: 0; }
+  /* the people who worked for him: the quotes are the owner's own, 36 to 63 words where the recipe's
+     geometry assumes 40, so they are set at the lead size instead of 28px and still close one screen */
+  .quote blockquote { font-size: var(--t-lead); line-height: 1.45; max-width: 60ch; }
+  .quote .person { margin-top: var(--s-5); align-items: flex-start; }
+  .quote .person .avatar { border: 1px solid var(--line-strong); background: transparent; }
+  .quote .person b { display: block; font-weight: 500; }
+  #help .quote { margin-top: var(--s-7); }
+  /* the standing portrait keeps the 5/6 upright a whole person fits in. From 1024 up it ends on the
+     page's right line, the line the hero's picture ends on, and rises to the height the section has
+     left; a frame that also reached the split line on its left would be 628 x 708, a 0.89 crop, and at
+     0.89 the bottom edge runs through his hand on the table (the open edge-left finding; see report) */
+  #help .help__photo img { display: block; width: 100%; object-fit: cover; object-position: 50% 50%; aspect-ratio: 5 / 6; }
+  @media (min-width: 1024px) {
+    /* 5/6 is the shape a standing man survives, so the width follows from the height the screen has
+       left: (100vh - the section's 120 top and 72 foot) x 0.833 (SR-2 keeps the section one screen) */
+    #help .help__photo { width: min(100%, calc((100vh - 192px) * 0.833)); margin-left: auto; }
+  }
+  #help .rows__value { font-variant-numeric: normal; }
+  /* the tablet held upright: stacked, the list, the photograph and the quote run past one screen, so the
+     two columns stay across there and the section keeps its one screen (layout-v4 section 2, the tablet) */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #help .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+    #help .grid > .span-5 { grid-column: 1; }
+    #help .grid > .span-6 { grid-column: 2; }
+    /* and in a 324px column the quote runs the section 16px past its screen (SR-2) */
+    #help .quote { margin-top: var(--s-6); }
+  }
+  /* the tablet held upright: the footer's three blocks stay across, or they stack into one narrow
+     column and leave half the band empty (empty-area at 820 and 768) */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #contact .closing__links > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #contact .closing__links > .grid > .span-4 { grid-column: auto; }
+    /* and the name takes the band it stands in, as it does at 1440 (empty-area at 820) */
+    #contact .close__word { font-size: clamp(96px, 19vw, 168px); }
+  }
+  /* the owner's company, read as the record above it is read: a label, one statement with the name in the
+     page's one accent, and under it the two things it makes and the way out. Its measure is kept past half
+     the container and its block past 55% of the screen, or the section reads as air (SR-3) */
+  #labs > .wrap { display: flex; flex-direction: column; height: 100%; }
+  #labs .section-head { margin-bottom: clamp(18px, 2.6vh, 36px); }
+  /* the statement sits under the section's own heading in size (heading-scale) and its measure is held
+     past half the container, so no band of the section reads as empty beside it (empty-area) */
+  #labs .labs__line { font-family: var(--font-display); font-size: max(28px, min(5.2vh, var(--t-h2) * 0.95)); line-height: 1.16; letter-spacing: var(--display-tracking); color: var(--ink); max-width: max(53%, 18ch); margin: 0; }
+  #labs .labs__line strong { font-weight: inherit; color: var(--accent); }
+  #labs .labs__foot { margin-top: clamp(36px, 14vh, 180px); display: grid; gap: clamp(28px, 9vh, 110px); }
+  #labs .labs__note { font-size: clamp(18px, 2.8vh, 34px); line-height: 1.55; color: var(--ink); max-width: max(53%, 20ch); margin: 0; }
+  /* the name across the close: its 0.86 leading clips the ascenders inside the clip, so it gets its line back */
+  #contact .close__word { line-height: 1.04; }
+  /* a phone: the close with its name is 1.2 screens, so the name and the lede come in and it is one (SR-2) */
+  @media (max-width: 639px) {
+    /* a phone stacks the record and the three fees past one screen each: both take two (layout-v4, --hm) */
+    #work { --hm: 2; }
+    #help { --hm: 2; }
+    /* and stacked, the record reads straight down: the foot is not pushed to the second screen's floor */
+    #work .work__foot { margin-top: var(--s-7); }
+    /* the statement holds its screen: as large as it may be before the checker reads it as a heading (SR-5) */
+    #work .mo-wh__text { font-size: 27px; line-height: 1.25; }
+    /* stacked, the two sections run two screens each, so their words take the room they have and the
+       picture runs edge to edge, as a wide picture does on a phone */
+    #work .work__foot { gap: var(--s-7); }
+    .quote blockquote { font-size: 19px; line-height: 1.5; }
+    #help .rows li { padding-block: var(--s-4); }
+    #help .help__photo img { aspect-ratio: 4 / 5; }
+    #contact .close__word { font-size: clamp(40px, 10vw, 64px); }
+    #contact .closing__links .footer__lede { display: none; }
+    #contact .closing__cta { gap: var(--s-3); }
+    #contact > .wrap { row-gap: var(--s-5); }
+    #contact .closing__links { gap: var(--s-3); }
+    #contact .closing__links > .grid { row-gap: var(--s-4); }
+    #contact .section-head--split { gap: var(--s-4); }
+  }
+
+/* PORT: added by the port into apps/venturing, not part of the approved page's own CSS.
+   The two photographs are served as <picture> (WebP first, the JPEG as the fallback),
+   so a <picture> box now stands where the bare <img> stood. In the hero the kit already
+   styles `.hero__media > picture > img`, and the picture's only child is positioned out
+   of flow, so the picture box itself has nothing to hold. In #help the <img> was a flex
+   item of `.frame`, styled by `.frame > :not(...)`; this gives that box back to the
+   picture, so the frame draws exactly the rectangle it drew before. */
+#help .help__photo > picture { position: relative; display: block; width: 100%; max-width: 100%; min-width: 0; }
